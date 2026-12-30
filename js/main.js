@@ -166,6 +166,13 @@ async function travel(open,update){
 }
 function showPlanner(){
   visual.innerHTML='<iframe src="weeklift/index.html" title="Weeklift calendar demo" allow="microphone \'none\'; camera \'none\'"></iframe><div class="demo-tools"><span>Choose Edit schedule to drag, resize or add blocks.</span><button type="button">Expand</button></div>';
+  setupExpand();
+}
+function showRide(){
+  visual.innerHTML='<iframe src="https://glide-ride.johndorie.chatgpt.site/" title="Glide Ride interactive scooter prototype" allowfullscreen></iframe><div class="demo-tools"><span>Glide Ride</span><button type="button">Expand</button></div>';
+  setupExpand();
+}
+function setupExpand(){
   const toggle=visual.querySelector('button');
   toggle.onclick=()=>{
     toggle.textContent=article.classList.toggle('expanded')?'Restore':'Expand';
@@ -180,7 +187,7 @@ document.querySelectorAll('.mc').forEach(card=>card.addEventListener('click',()=
   if(card.classList.contains('review'))showReview();
   else if(card.classList.contains('week'))showPlanner();
   else if(card.classList.contains('scene'))releaseDemo=showScene();
-  else if(card.classList.contains('scooter'))releaseDemo=showScooter();
+  else if(card.classList.contains('scooter'))showRide();
   else {
     const copy=source.cloneNode(true);
     copy.querySelector('img')?.setAttribute('loading','eager');
@@ -223,49 +230,6 @@ function showScene(){
   };
   return mountCinematicEffect(visual);
 }
-function showScooter(){
-  const view=source.cloneNode(true);
-  visual.replaceChildren(view);
-  const [mode,speed,unit]=view.querySelectorAll('text');
-  const svg=view.querySelector('svg');
-  svg.removeAttribute('aria-hidden');svg.setAttribute('role','img');
-  svg.setAttribute('aria-label','Scooter speed display');
-  view.insertAdjacentHTML('beforeend','<span class="notice" role="status"></span><span class="countdown"></span>');
-  visual.insertAdjacentHTML('beforeend','<div class="sample ride"><button>Start Auto</button><button>Simulate obstacle</button><button>Reset</button></div>');
-  const [auto,brake,reset]=visual.querySelectorAll('button');
-  const notice=view.querySelector('.notice'),bar=view.querySelector('.countdown');
-  let timer,active=false;
-  function normal(){
-    clearInterval(timer);mode.textContent=active?'AUTO':'MANUAL';
-    speed.textContent='18';mode.setAttribute('fill',active?'#96def6':'#eee');
-    notice.textContent=active?'Automatic riding':'Manual riding';
-    auto.textContent=active?'Exit Auto':'Start Auto';
-    auto.disabled=brake.disabled=false;bar.style.transform='scaleX(0)';
-  }
-  function countdown(stop){
-    clearInterval(timer);
-    auto.disabled=true;brake.disabled=stop;
-    const start=performance.now();
-    mode.textContent=stop?'BRAKING':active?'AUTO':'MANUAL';
-    mode.setAttribute('fill',stop?'#ffbd61':'#96def6');
-    function tick(){
-      const left=Math.max(0,1-(performance.now()-start)/3000);
-      const seconds=Math.ceil(left*3);
-      bar.style.transform='scaleX('+left+')';
-      notice.textContent=(stop?'Feet down · Stopping in ':active?'Manual in ':'Auto in ')+seconds+'s';
-      if(stop)speed.textContent=String(Math.ceil(18*left));
-      if(left>0)return;
-      clearInterval(timer);
-      if(stop){active=false;mode.textContent='STOPPED';notice.textContent='Obstacle detected · Scooter stopped';}
-      else {active=!active;normal();}
-    }
-    timer=setInterval(tick,40);tick();
-  }
-  auto.onclick=()=>countdown(false);brake.onclick=()=>countdown(true);
-  reset.onclick=()=>{active=false;normal()};normal();
-  return ()=>clearInterval(timer);
-}
-
 function mountCinematicEffect(root) {
 
 const hero=root.querySelector('.sm-hero');
