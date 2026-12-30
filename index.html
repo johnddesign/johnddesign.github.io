@@ -42,7 +42,7 @@
 
   <section class="hero" id="top" aria-labelledby="hero-heading">
     <div class="hero-image-wrap">
-      <h1 id="hero-heading" class="hero-intro">Wearables Product Designer <span>&amp; User Experience Designer.</span></h1>
+      <header class="mast"><span>John Du</span><h1 id="hero-heading">Wearables Product Designer <span>&amp; User Experience Designer</span></h1></header>
       <img src="assets/CU_FrontView92319.png" class="hero-img" alt="CatchUp hearing assist wearable and charging case">
       <div class="hero-title-wrap">
         <div class="hero-pattern" aria-hidden="true"><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span><span>PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. PRODUCT DESIGNER. UX DESIGNER. </span></div>
@@ -71,9 +71,9 @@
 <span class="mc-info"><strong>CatchUp</strong></span>
 <template><h2 id="project-title">CatchUp</h2><h3>How do you mark a moment without interrupting a conversation?</h3><p>CatchUp pairs an earbud microphone array with a wristband. A quick gesture marks a moment in the conversation so the listener can revisit it later.</p><p>I explored pinch, tap and cover gestures to make the controls usable without looking down at a phone.</p></template></button>
 <button type="button" class="mc review" aria-haspopup="dialog" aria-label="Reviewing AI Edits">
-<span class="project-media"><img src="assets/review.png" loading="lazy" alt="A highlighted edit on a résumé"></span>
+<span class="project-media"><span class="preview-sheet" aria-hidden="true"><span class="ai-line"><i>✦</i> Suggested edit</span><span><mark>Spearheaded construction efforts</mark> and <mark>coordinated 200+ volunteers</mark> across weekend builds.</span><span class="preview-action">Review changes</span></span></span>
 <span class="mc-info"><strong>Reviewing AI Edits</strong></span>
-<template><h2 id="project-title">Reviewing AI Edits</h2><h3>Do highlights change how people review an AI-edited résumé?</h3><p>Eight participants reviewed their own résumés first without highlights and then with them. Each version contained five harmful and three helpful edits.</p><p>Seven participants said highlights made changes easier to notice. We also saw a shift in reading behavior. Some people jumped between edits instead of reading the full document.</p></template></button>
+<template><h2 id="project-title">Reviewing AI Edits</h2><h3>Do highlights change how people review an AI-edited resume?</h3><p>Eight participants reviewed their own resumes first without highlights and then with them. Each version contained five harmful and three helpful edits.</p><p>Seven participants said highlights made changes easier to notice. We also saw a shift in reading behavior. Some people jumped between edits instead of reading the full document.</p><p>We designed a review step that flags each edit. Try keeping the suggestion, restoring the original, or telling the assistant what to revise.</p></template></button>
 <button type="button" class="mc grip" aria-haspopup="dialog" aria-label="TAPER">
 <span class="project-media"><img loading="lazy" src="assets/grip.jpg" alt="TAPER badminton grip"></span>
 <span class="mc-info"><strong>TAPER</strong></span>
@@ -86,6 +86,25 @@
 <span class="project-media"><img loading="lazy" src="assets/LumaS_R091520.png" alt="LumaSeat"></span>
 <span class="mc-info"><strong>LumaSeat</strong></span>
 <template><h2 id="project-title">LumaSeat</h2><h3>How can one seat adapt as a child grows?</h3><p>I explored how a seat could accommodate children from infancy through age ten. The concept uses adjustable supports and a removable tray to adapt the seating arrangement.</p><p>The exposed joints and adjustment points make the relationship between the seat, tray and frame visible to a caregiver.</p></template></button></div></section>
+<template id="review-solution">
+<section class="review-ui" aria-label="Resume edit prototype">
+  <div class="review-heading"><span class="ai-line"><i aria-hidden="true">✦</i> Review edits</span><small>Interactive sample</small></div>
+  <div class="original"><strong>Original</strong><p id="original-line"></p></div>
+  <div class="response"><strong id="revision-label">Suggested edit</strong><p id="line" aria-live="polite"></p>
+  <div class="btns" id="btns">
+            <button class="k" type="button" data-act="keep">Keep change</button>
+            <button class="r" type="button" data-act="revert">Revert to original</button>
+            <button class="w" type="button" data-act="work">Keep working on it</button>
+          </div>
+          <div class="chips" id="chips">
+            <span>What’s wrong?</span>
+            <button type="button" data-why="acc">Not accurate</button>
+            <button type="button" data-why="voice">Doesn’t sound like me</button>
+            <button type="button" data-why="gen">Too generic</button>
+          </div>
+          <div class="status" id="status" aria-live="polite"></div>
+  </div>
+</section></template>
 <dialog aria-labelledby="project-title"><article><button class="back" type="button">Back to projects</button><div class="visual"></div><div class="details"></div></article></dialog>
 <section class="about" id="about" aria-labelledby="about-name">
     <header class="about-identity fi">

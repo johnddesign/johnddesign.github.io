@@ -94,15 +94,75 @@ const article=panel.querySelector('article');
 const visual=panel.querySelector('.visual');
 const details=panel.querySelector('.details');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let source, closing=false;
-function transition(reverse){
-  if(reducedMotion.matches)return Promise.resolve();
-  const a=source.getBoundingClientRect(),b=visual.getBoundingClientRect();
-  const transform='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+(a.width/b.width)+','+(a.height/b.height)+')';
-  const t={duration:reverse?280:510,easing:'cubic-bezier(.21,.78,.23,1)',direction:reverse?'reverse':'normal',fill:'both'};
-  details.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{...t,delay:reverse?0:115,duration:reverse?145:310});
-  panel.animate([{opacity:0},{opacity:1}],{...t,duration:reverse?280:240});
-  return visual.animate([{transform,opacity:.55},{transform:'none',opacity:1}],t).finished.catch(()=>{});
+
+let source, busy=false;
+function showReview(){
+  visual.replaceChildren(document.getElementById('review-solution').content.cloneNode(true));
+  var line=visual.querySelector('#line'),chips=visual.querySelector('#chips'),status=visual.querySelector('#status'),btns=visual.querySelector('#btns');
+  var ORIGINAL='Helped build homes and coordinated volunteer shifts on weekends.';
+  visual.querySelector('#original-line').textContent=ORIGINAL;
+  var AI='<mark>Spearheaded construction efforts</mark> and <mark>coordinated 200+ volunteers</mark> across weekend builds.';
+  var FIX={
+    acc:['Helped build homes and <mark>coordinated weekend volunteer shifts</mark>.','Removed the invented “200+ volunteers.” How many did you actually coordinate?'],
+    voice:['Helped build homes and <mark>organized weekend shifts for volunteers</mark>.','Used simpler wording while keeping the same experience.'],
+    gen:['Helped build <mark>three homes</mark> and coordinated volunteer shifts on weekends.','Swapped buzzwords for a specific detail. Edit it to match your experience.']
+  };
+  function reset(){visual.querySelector('#revision-label').textContent='Suggested edit';line.innerHTML=AI;chips.classList.remove('show');btns.style.display='flex';status.textContent='';}
+  function done(msg){visual.querySelector('#revision-label').textContent='Result';btns.style.display='none';chips.classList.remove('show');
+    status.innerHTML=msg+' <button class="reset" type="button">Try again</button>';const again=status.querySelector('.reset');again.onclick=()=>{reset();btns.querySelector('button').focus({preventScroll:true})};again.focus({preventScroll:true});}
+  btns.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var a=b.getAttribute('data-act');
+    if(a==='keep'){line.innerHTML=AI.replace(/<mark>/g,'<mark class="kept">');done('Changes kept.');}
+    else if(a==='revert'){line.textContent=ORIGINAL;done('Reverted to your original wording.');}
+    else{chips.classList.add('show');chips.querySelector('button').focus({preventScroll:true});status.textContent='';}
+  });
+  chips.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var f=FIX[b.getAttribute('data-why')];line.innerHTML=f[0];done(f[1]);});
+  reset();
+
+  
+}
+function focal(){
+  return visual.querySelector('.project-media,.sm-hero,.review-ui,iframe')||visual;
+}
+async function travel(open,update){
+  if(busy)return;
+  busy=true;
+  const start=open?source:focal();
+  let end;
+  try{
+    if(reducedMotion.matches){update();return}
+    if(document.startViewTransition){
+      start.style.viewTransitionName='project-photo';
+      const vt=document.startViewTransition(()=>{
+        start.style.viewTransitionName='';
+        update();
+        end=open?focal():source;
+        end.style.viewTransitionName='project-photo';
+      });
+      await vt.finished;
+    }else{
+      const a=start.getBoundingClientRect();
+      update();
+      end=open?focal():source;
+      const b=end.getBoundingClientRect();
+      const from='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+(a.width/b.width)+','+(a.height/b.height)+')';
+      const layer=open?end:end.cloneNode(true);
+      if(!open){
+        const host=document.createElement('div');
+        host.className='visual '+source.closest('button').classList[1];
+        host.style.cssText='position:fixed;z-index:9999;pointer-events:none;left:'+b.left+'px;top:'+b.top+'px;width:'+b.width+'px;height:'+b.height+'px';
+        host.append(layer);document.body.append(host);
+        source.style.visibility='hidden';
+      }
+      const motion=layer.animate([{transform:from,transformOrigin:'0 0'},{transform:'none',transformOrigin:'0 0'}],{duration:480,easing:'cubic-bezier(.22,.75,.2,1)'});
+      if(open)details.animate([{opacity:0},{opacity:1}],{duration:310,delay:90,fill:'backwards'});
+      await motion.finished.catch(()=>{});
+      if(!open){source.style.visibility='';layer.parentNode.remove()}
+    }
+  }finally{
+    start.style.viewTransitionName='';
+    if(end)end.style.viewTransitionName='';
+    busy=false;
+  }
 }
 function showPlanner(){
   visual.innerHTML='<iframe src="weeklift/index.html" title="Weeklift calendar demo" allow="microphone \'none\'; camera \'none\'"></iframe><div class="demo-tools"><span>Choose Edit schedule to drag, resize or add blocks.</span><button type="button">Expand</button></div>';
@@ -113,9 +173,12 @@ function showPlanner(){
   };
 }
 document.querySelectorAll('.mc').forEach(card=>card.addEventListener('click',()=>{
+  if(busy||panel.open)return;
   source=card.querySelector('.project-media');
+  travel(true,()=>{
   visual.className='visual '+card.classList[1];
-  if(card.classList.contains('week'))showPlanner();
+  if(card.classList.contains('review'))showReview();
+  else if(card.classList.contains('week'))showPlanner();
   else if(card.classList.contains('scene'))releaseDemo=showScene();
   else if(card.classList.contains('scooter'))releaseDemo=showScooter();
   else {
@@ -125,18 +188,17 @@ document.querySelectorAll('.mc').forEach(card=>card.addEventListener('click',()=
   }
   details.replaceChildren(card.querySelector('template').content.cloneNode(true));
   panel.showModal();panel.scrollTop=0;
-  transition(false);
+  });
 }));
-async function dismiss(){
-  if(closing||!panel.open)return;
-  closing=true;
-  panel.getAnimations({subtree:true}).forEach(a=>a.cancel());
-  await transition(true);
-  releaseDemo?.();releaseDemo=null;panel.close();
-  panel.getAnimations({subtree:true}).forEach(a=>a.cancel());
-  article.classList.remove('expanded');
-  visual.replaceChildren();
-  closing=false;
+function dismiss(){
+  if(!panel.open||busy)return;
+  travel(false,()=>{
+    releaseDemo?.();releaseDemo=null;
+    panel.close();
+    article.classList.remove('expanded');
+    visual.replaceChildren();
+    source.closest('button').focus({preventScroll:true});
+  });
 }
 panel.querySelector('.back').onclick=dismiss;
 panel.oncancel=e=>{e.preventDefault();dismiss()};
