@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff9f4"><title>Weeklift — Interactive calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=delete-demo"><link rel="stylesheet" href="theme.css?v=delete-demo"><meta http-equiv="Content-Security-Policy" content="connect-src 'self'; worker-src 'none'; form-action 'none'"><style>#input-space,#changes,#ai-connection,[data-panel="assistant"],[data-open-panel="assistant"],#assistant-pane{display:none!important}</style></head>
+<body class="calendar-page">
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="logo" viewBox="0 0 24 24"><path d="M4 18 12 22l8-4M4 13l8 4 8-4M4 8l8-4 8 4-8 4z"/></symbol>
+<symbol id="calendar" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M7.5 3.5v4m9-4v4m-13 3h17"/></symbol>
+<symbol id="tasks" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 2.5 2.5L16 9"/></symbol>
+<symbol id="spark" viewBox="0 0 24 24"><path d="M12 2.5c.6 5.4 3.1 7.9 8.5 8.5-5.4.6-7.9 3.1-8.5 8.5-.6-5.4-3.1-7.9-8.5-8.5 5.4-.6 7.9-3.1 8.5-8.5ZM19 15v6m-3-3h6"/></symbol>
+<symbol id="clip" viewBox="0 0 24 24"><path d="m8.5 12.5 6-6a3 3 0 0 1 4.3 4.2l-8.5 8.5a4.5 4.5 0 1 1-6.4-6.4l9-9m-6 12.6 8.6-8.6"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5v1a6.5 6.5 0 1 0 13 0v-1M12 19v3m-3 0h6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+<symbol id="dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m10 13 4-4m-6 6-1.5 1.5a3.5 3.5 0 0 1-5-5L6 7a3.5 3.5 0 0 1 5 0m2 2 1.5-1.5a3.5 3.5 0 1 1 5 5L15 17a3.5 3.5 0 0 1-5 0" transform="translate(1 0)"/></symbol>
+<symbol id="panel" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M9 5v14M6 8h.5m-.5 3h.5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L20 8a2 2 0 0 0-5-5L4 14z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="unlock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 7-2.5M12 15v2"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="m10 3-.8 2.2-2 .9L5 5.5 3 9l1.6 1.6v2.8L3 15l2 3.5 2.2-.6 2 .9L10 21h4l.8-2.2 2-.9 2.2.6 2-3.5-1.6-1.6v-2.8L21 9l-2-3.5-2.2.6-2-.9L14 3z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 13A8.6 8.6 0 0 1 11 3.5 8.6 8.6 0 1 0 20.5 13z"/></symbol>
+</defs></svg>
+<div class="shell">
+<aside id="navigation-sidebar" class="sidebar" aria-label="Sidebar">
+<button id="brand" class="brand" aria-label="Switch demo account" title="Switch demo account" aria-expanded="false" aria-controls="account-menu"><span class="brand-mark avatar" id="account-avatar">A</span><span class="nav-label" id="account-name">Anna</span></button>
+<button id="toggle-sidebar" class="nav drawer-button" aria-controls="navigation-sidebar" aria-expanded="false" aria-label="Open sidebar" title="Open sidebar"><svg aria-hidden="true"><use href="#panel"/></svg><span class="nav-label">Collapse sidebar</span></button>
+<nav aria-label="Workspace">
+<button class="nav active" data-view="calendar" aria-label="Weekly planner" title="Weekly planner"><svg aria-hidden="true"><use href="#calendar"/></svg><span class="nav-label">Weekly planner</span></button>
+<button class="nav" data-view="tasks" aria-label="Assignments" title="Assignments"><svg aria-hidden="true"><use href="#tasks"/></svg><span class="nav-label">Assignments</span></button>
+</nav><nav class="tools-nav" aria-label="Planner panels"><button class="nav drawer-button" data-panel="assistant" aria-controls="drawer" aria-expanded="false" aria-label="Planner assistant" title="Planner assistant"><svg aria-hidden="true"><use href="#spark"/></svg><span class="nav-label">Planner assistant</span></button>
+<button class="nav drawer-button" data-panel="deadlines" aria-controls="drawer" aria-expanded="false" aria-label="Upcoming deadlines" title="Upcoming deadlines"><svg aria-hidden="true"><use href="#clock"/></svg><span class="nav-label">Upcoming deadlines</span></button>
+</nav>
+<div class="sidebar-settings"><button id="settings-button" class="nav" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel" title="Settings"><svg aria-hidden="true"><use href="#settings"/></svg><span class="nav-label">Settings</span></button></div>
+</aside>
+<section id="account-menu" class="account-menu" aria-label="Demo accounts" hidden><h2>Switch account</h2><div id="account-list"></div><button id="new-account" class="new-account">+ New blank account</button><p id="account-limit">Demo accounts · this browser · 5 max</p></section>
+<section id="settings-panel" class="settings-panel" aria-label="Settings" hidden>
+<div class="settings-heading"><h2>Appearance</h2><button id="close-settings" class="icon" aria-label="Close settings"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+<div class="theme-options" role="group" aria-label="Color theme"><button type="button" data-theme-choice="light" aria-pressed="true"><svg aria-hidden="true"><use href="#sun"/></svg>Light</button><button type="button" data-theme-choice="dark" aria-pressed="false"><svg aria-hidden="true"><use href="#moon"/></svg>Dark</button></div>
+<p id="ai-connection" role="status">Checking AI connection…</p><p id="ai-usage" hidden></p>
+</section>
+<div class="drawer-shade" id="drawer-shade" hidden></div>
+<aside id="drawer" class="drawer" aria-labelledby="drawer-title" hidden>
+<header class="drawer-header"><h2 id="drawer-title">Add to your week</h2><button class="icon" id="close-drawer" aria-label="Close sidebar" title="Close sidebar"><svg aria-hidden="true"><use href="#close"/></svg></button></header>
+<div class="drawer-content">
+<section id="assistant-pane" class="drawer-pane assistant" hidden aria-label="AI assistant">
+<div class="conversation" id="chat" aria-live="polite"><div class="welcome">What would you like to change this week?</div></div>
+<div class="suggestions" id="suggestions"><button data-prompt="Plan my week">Plan my week<svg><use href="#right"/></svg></button><button data-prompt="What should I do next?">What should I do next?<svg><use href="#right"/></svg></button></div>
+<form id="assistant-form" class="assistant-form"><input id="request" aria-label="Ask the planner" placeholder="Ask your planner…" autocomplete="off"><button class="send" aria-label="Send"><svg><use href="#arrow"/></svg></button></form><button id="view-proposal" class="quiet" hidden>View plan preview</button>
+</section>
+<section id="deadlines-pane" class="drawer-pane deadlines" hidden aria-label="Upcoming deadlines"><div id="deadlines"></div></section>
+</div>
+<footer class="drawer-footer"><span id="workspace-mode">Sample schedule</span><button id="workspace-switch" class="quiet">Start fresh</button></footer>
+</aside>
+<div class="body">
+<section id="input-space" class="input-space" aria-label="Add to your week">
+<button id="input-trigger" class="input-trigger" aria-expanded="false" aria-controls="input-surface"><svg aria-hidden="true"><use href="#plus"/></svg><span>Add to your week</span><span class="trigger-spark" aria-hidden="true">✦</span></button>
+<div id="input-surface" class="input-surface" hidden><section id="compose" class="compose" aria-label="Universal input">
+
+<form id="intake" class="input-box">
+<button type="button" id="drop-target" class="drop-target"><span class="upload-mark"><svg aria-hidden="true"><use href="#upload"/></svg></span><strong>Drop anything here</strong><span class="browse-label">or browse files</span></button>
+<div class="intake-note"><textarea id="source" aria-label="Assignments, notes or links" placeholder="Paste anything. A link, a note, an email, a plan…" rows="5"></textarea>
+<div id="files" class="files" hidden></div>
+<div class="input-foot"><div class="input-tools">
+<input id="file" type="file" multiple hidden accept="image/*,.pdf,.docx,.txt,.md,.csv,.ics,.html,.json">
+<button type="button" class="icon" id="attach" aria-label="Attach files" title="Attach files"><svg><use href="#clip"/></svg></button>
+<button type="button" class="icon" id="paste" aria-label="Paste link" title="Paste link"><svg><use href="#link"/></svg></button>
+<button type="button" class="icon" id="mic-button" aria-label="Dictate input" title="Dictate input"><svg><use href="#mic"/></svg></button>
+</div><div class="plan-actions"><button type="button" id="plan-lock" class="plan-lock" aria-pressed="false" aria-label="Keep existing study sessions in place" title="Keep existing study sessions in place"><svg aria-hidden="true"><use href="#unlock"/></svg></button><button type="submit" class="primary" id="generate"><svg><use href="#spark"/></svg><span id="generate-label">Generate plan</span></button></div></div>
+</div></form>
+<div id="intake-status" role="status" hidden></div>
+</section>
+</div></section>
+<div class="workspace"><main>
+<div class="page-title"><h1 id="page-heading">Weekly planner</h1><div class="page-actions"><button id="new-block" class="new-block" aria-label="Add block" title="Click to add, or drag onto the calendar" hidden>+</button><button id="edit-mode" class="edit-toggle" aria-pressed="false"><svg aria-hidden="true"><use href="#edit"/></svg><span>Edit schedule</span></button></div></div>
+<section id="calendar-view" class="calendar card" aria-label="Weekly calendar">
+<div class="cal-toolbar"><div><h2 id="week-title"></h2></div><div class="cal-controls"><button id="today" class="quiet">Today</button><div class="arrows"><button id="prev" class="icon" title="Previous week" aria-label="Previous week"><svg><use href="#left"/></svg></button><button id="next" class="icon" title="Next week" aria-label="Next week"><svg><use href="#right"/></svg></button></div></div></div>
+<div id="proposal" hidden></div><div class="calendar-scroll" id="calendar-scroll" tabindex="0" role="region" aria-label="Calendar grid"><div id="week-grid"></div></div>
+<div class="legend"><span><i class="legend-session"></i>Study session</span><span><i class="legend-meeting"></i>Class / meeting</span><span><i class="legend-deadline">⚑</i>Deadline</span><span><i class="legend-busy"></i>Busy</span></div>
+</section>
+<section id="tasks-view" class="card tasks-view" hidden aria-labelledby="page-heading"><div id="tasks-list"></div></section>
+</main></div></div></div>
+<dialog id="detail" aria-labelledby="detail-title"><form id="detail-form"><div class="dialog-head"><h2 id="detail-title"></h2><button class="icon" type="button" id="close-detail" aria-label="Close details" autofocus><svg aria-hidden="true"><use href="#close"/></svg></button></div><div id="detail-fields"></div><div class="dialog-actions"><button type="button" class="quiet" id="remove">Remove</button><button class="primary" id="save-detail">Save changes</button></div></form></dialog>
+<dialog id="create-dialog"><form id="create-form"><div class="dialog-head"><h2 id="create-heading">New block</h2><button type="button" class="icon" id="close-create" aria-label="Close new block">×</button></div><label>Title<input name="title" required maxlength="140" placeholder="Untitled"></label><label>Type<select name="kind"><option value="study">Study session</option><option value="class">Class</option><option value="meeting">Meeting</option><option value="assignment">Assignment / deadline</option><option value="exam">Exam</option></select></label><label>Course<input name="course" maxlength="40"></label><label>Date<input name="date" type="date"></label><div id="block-times"><label>Start<input name="start" type="time"></label><label>End<input name="end" type="time"></label></div><label id="block-effort" hidden>Study time (minutes)<input name="minutes" type="number" min="15" max="2400" step="15" value="60"></label><label>Details<textarea name="requirements" rows="3" maxlength="4000"></textarea></label><fieldset id="block-colors"><legend>Color</legend></fieldset><p id="create-error" role="alert" hidden></p><div class="dialog-actions"><button class="primary">Add to calendar</button></div></form></dialog>
+<dialog id="delete-account-dialog" aria-labelledby="delete-account-title" aria-describedby="delete-account-description"><h2 id="delete-account-title"></h2><p id="delete-account-description">This permanently removes this demo account and its planner data from this browser.</p><div class="dialog-actions"><button class="quiet" id="cancel-account-delete" autofocus>Cancel</button><button class="primary" id="confirm-account-delete">Delete account</button></div></dialog>
+<dialog id="reset-dialog"><div class="dialog-head"><h2>Start with an empty calendar?</h2></div><p>This clears the current workspace on this device.</p><div class="dialog-actions"><button class="quiet" id="cancel-reset">Cancel</button><button class="primary" id="reset">Start fresh</button></div></dialog>
+<div id="calendar-trash" aria-hidden="true"><svg><use href="#trash"/></svg><span>Drop to remove</span></div>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="app.js?v=delete-demo"></script></body></html>

@@ -88,71 +88,54 @@ document.querySelectorAll('.fi').forEach(function(el) { obs.observe(el); });
   sync();
 })();
 
-// Keep the original render intact. Finish the two cut rails only if they touch the lower edge.
-const chair = document.querySelector('.seat img');
-function finishRails(){
-  const canvas=document.createElement('canvas'), w=1200;
-  const h=Math.round(w*chair.naturalHeight/chair.naturalWidth);
-  canvas.width=w;canvas.height=h+86;
-  const ctx=canvas.getContext('2d');
-  ctx.drawImage(chair,0,0,w,h);
-  const pixels=ctx.getImageData(0,h-3,w,1).data;
-  const rails=[];
-  let start=-1;
-  for(let x=0;x<w;x++){
-    const solid=pixels[x*4+3]>100 && pixels[x*4]<205;
-    if(solid && start<0)start=x;
-    if(!solid && start>=0){
-      if(x-start>9 && x-start<65)rails.push([start,x-start]);
-      start=-1;
-    }
-  }
-  if(rails.length!==2)return;
-  for(const [x,width] of rails){
-    ctx.save();
-    ctx.translate(x+width/2,h-1);
-    ctx.transform(1,0,-.25,1,0,0);
-    ctx.drawImage(canvas,x,h-4,width,3,-width/2,0,width,38);
-    const r=width*.72;
-    const g=ctx.createLinearGradient(-r,0,r,0);
-    g.addColorStop(0,'#e8cda7');g.addColorStop(.66,'#c6a37b');g.addColorStop(1,'#99734e');
-    ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(-r,32,2*r,Math.min(40,width*1.2),6);ctx.fill();
-    ctx.restore();
-  }
-  chair.src=canvas.toDataURL('image/png');
-}
-if(chair.naturalWidth)finishRails();else chair.addEventListener('load',finishRails,{once:true});
 
 const panel=document.querySelector('dialog');
+const article=panel.querySelector('article');
 const visual=panel.querySelector('.visual');
 const details=panel.querySelector('.details');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-let source, motion;
-function morph(reverse){
-  if(reducedMotion.matches)return;
-  const a=source.getBoundingClientRect(), b=panel.getBoundingClientRect();
+let source, closing=false;
+function transition(reverse){
+  if(reducedMotion.matches)return Promise.resolve();
+  const a=source.getBoundingClientRect(),b=visual.getBoundingClientRect();
   const transform='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+(a.width/b.width)+','+(a.height/b.height)+')';
-  motion=panel.animate([{transform,opacity:.45},{transform:'none',opacity:1}],
-    {duration:reverse?260:440,easing:'cubic-bezier(.22,.75,.24,1)',direction:reverse?'reverse':'normal',fill:'both'});
-  return motion;
+  const t={duration:reverse?280:510,easing:'cubic-bezier(.21,.78,.23,1)',direction:reverse?'reverse':'normal',fill:'both'};
+  details.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{...t,delay:reverse?0:115,duration:reverse?145:310});
+  panel.animate([{backgroundColor:'transparent'},{backgroundColor:'#121212'}],t);
+  return visual.animate([{transform,opacity:.55},{transform:'none',opacity:1}],t).finished.catch(()=>{});
+}
+function showPlanner(){
+  visual.innerHTML='<iframe src="weeklift/index.html" title="Weeklift calendar demo" allow="microphone \'none\'; camera \'none\'"></iframe><div class="demo-tools"><span>Choose Edit schedule to drag, resize or add blocks.</span><button type="button">Expand</button></div>';
+  const toggle=visual.querySelector('button');
+  toggle.onclick=()=>{
+    toggle.textContent=article.classList.toggle('expanded')?'Restore':'Expand';
+    panel.scrollTop=0;
+  };
 }
 document.querySelectorAll('.mc').forEach(card=>card.addEventListener('click',()=>{
   source=card.querySelector('.project-media');
   visual.className='visual '+card.classList[1];
-  const copy=source.cloneNode(true);
-  copy.querySelector('img')?.setAttribute('loading','eager');
-  copy.querySelectorAll('[id]').forEach(el=>el.removeAttribute('id'));
-  visual.replaceChildren(copy);
+  if(card.classList.contains('week'))showPlanner();
+  else {
+    const copy=source.cloneNode(true);
+    copy.querySelector('img')?.setAttribute('loading','eager');
+    visual.replaceChildren(copy);
+  }
   details.replaceChildren(card.querySelector('template').content.cloneNode(true));
   panel.showModal();panel.scrollTop=0;
-  morph(false);
+  transition(false);
 }));
-function dismiss(){
-  motion?.cancel();
-  const close=()=>{panel.close();motion?.cancel();visual.replaceChildren()};
-  const exit=morph(true);
-  if(exit)exit.onfinish=close;else close();
+async function dismiss(){
+  if(closing||!panel.open)return;
+  closing=true;
+  panel.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  await transition(true);
+  panel.close();
+  panel.getAnimations({subtree:true}).forEach(a=>a.cancel());
+  article.classList.remove('expanded');
+  visual.replaceChildren();
+  closing=false;
 }
 panel.querySelector('.close').onclick=dismiss;
 panel.oncancel=e=>{e.preventDefault();dismiss()};
-panel.onclick=e=>{if(e.target===panel)dismiss()};
+article.onclick=e=>{if(e.target===article)dismiss()};
