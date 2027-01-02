@@ -375,7 +375,7 @@ dialog article{min-height:100%;display:grid;grid-template-columns:minmax(0,42fr)
 .back:hover{background:#fff}
 .details{grid-area:1/1;max-width:52ch;padding:56px 0;font-size:clamp(14px,1.01vw,17px);letter-spacing:-.014em}
 .details h2{font-size:clamp(26px,2.6vw,46px);line-height:1.03;letter-spacing:-.045em}
-.details h3{margin:1.6em 0 .9em;font-size:1.15em;font-weight:500;line-height:1.32}
+.details h3{margin:1.25em 0 .7em;font-size:1.15em;font-weight:500;line-height:1.32}
 .details p{color:#5d574f;line-height:1.65;margin-top:1em}
 .details a{display:inline-block;color:#37302a;text-underline-offset:.25em;margin-top:1.6em}
 .visual{grid-area:1/2;min-width:0;transform-origin:top left;position:sticky;top:6vh}
@@ -449,19 +449,24 @@ dialog article.expanded:has(.visual.week,.visual.scooter,.visual.scene){display:
 .visual.scene iframe{background:#121314}
 
 /* TAPER uses the dialog's own scroll position for the whole image sequence. */
-dialog article:has(.visual.grip){align-items:start}
-.visual.grip{position:static;display:grid;width:100%;gap:clamp(18px,2vw,34px)}
-.visual.grip figure{margin:0;min-width:0}
-.visual.grip figure img{display:block;width:100%;height:auto;border-radius:14px;background:#eeece7}
-.visual.grip figcaption{margin-top:10px;color:#655f57;font:400 14px/1.5 var(--sans)}
+dialog article:has(.visual:is(.grip,.catch)){align-items:start}
+.visual:is(.grip,.catch){position:static;display:grid;width:100%;gap:clamp(18px,2vw,34px)}
+.visual:is(.grip,.catch) figure{margin:0;min-width:0}
+.visual:is(.grip,.catch) figure img{display:block;width:100%;height:auto;border-radius:14px;background:#eeece7}
+.visual:is(.grip,.catch) figcaption{margin-top:10px;color:#655f57;font:400 14px/1.5 var(--sans)}
 .finishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 @media(min-width:901px) and (min-height:540px){
-  .visual.grip + .details{position:sticky;top:clamp(70px,18svh,calc(100svh - 435px));padding-block:16px}
+  .visual:is(.grip,.catch) + .details{position:sticky;top:clamp(70px,12svh,calc(100svh - 530px));padding-block:16px}
 }
 @media(max-width:900px){
-  dialog article:has(.visual.grip){align-items:stretch}
-  .visual.grip{display:contents}
-  .visual.grip .project-media{order:-2}
-  .visual.grip + .details{order:-1}
+  dialog article:has(.visual:is(.grip,.catch)){align-items:stretch}
+  .visual:is(.grip,.catch){display:contents}
+  .visual:is(.grip,.catch) .project-media{order:-2}
+  .visual:is(.grip,.catch) + .details{order:-1}
   .finishes{gap:8px}
 }
+
+.credits{font:400 clamp(12px,.94vw,15px)/1.6 var(--sans);color:#6c6359;margin-top:14px}
+.visual.catch .finishes{align-items:center}
+.visual.catch figure img{background:#e6e5e2}
+@media(max-height:650px){.visual:is(.grip,.catch)+.details{position:static}}

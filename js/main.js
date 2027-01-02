@@ -121,7 +121,7 @@ function showReview(){
   
 }
 function focal(){
-  if(panel.open && visual.classList.contains('grip')){
+  if(panel.open && visual.matches('.grip,.catch')){
     let best=null,visible=0;
     for(const frame of visual.querySelectorAll('.project-media,figure')){
       const rect=frame.getBoundingClientRect();
@@ -188,7 +188,13 @@ function setupExpand(){
     panel.scrollTop=0;
   };
 }
-document.querySelectorAll('.mc').forEach(card=>card.addEventListener('click',()=>{
+const cards=Array.from(document.querySelectorAll('.mc'));
+cards.forEach(card=>card.addEventListener('click',()=>{
+  if(busy||panel.open)return;
+  history.pushState({fromGrid:true},'', '#project/'+card.dataset.project);
+  openCard(card);
+}));
+function openCard(card){
   if(busy||panel.open)return;
   source=card.querySelector('.project-media');
   travel(true,()=>{
@@ -201,15 +207,20 @@ document.querySelectorAll('.mc').forEach(card=>card.addEventListener('click',()=
     const copy=source.cloneNode(true);
     copy.querySelector('img')?.setAttribute('loading','eager');
     visual.replaceChildren(copy);
-    if(card.classList.contains('grip')){
-      visual.append(document.getElementById('taper-gallery').content.cloneNode(true));
-    }
+    const gallery=document.getElementById(card.dataset.project+'-gallery');
+    if(gallery)visual.append(gallery.content.cloneNode(true));
   }
   details.replaceChildren(card.querySelector('template').content.cloneNode(true));
   panel.showModal();panel.scrollTop=0;
   });
-}));
+}
 function dismiss(){
+  if(!panel.open||busy)return;
+  if(history.state?.fromGrid){history.back();return}
+  history.replaceState(null,'','#works');
+  closeCard();
+}
+function closeCard(){
   if(!panel.open||busy)return;
   travel(false,()=>{
     releaseDemo?.();releaseDemo=null;
@@ -228,3 +239,19 @@ function showScene(){
   visual.innerHTML='<iframe src="scenemood/index.html" title="SceneMood interactive floor plan and live camera" allowfullscreen></iframe><div class="demo-tools"><span>SceneMood · Shot planner</span><button type="button">Expand</button></div>';
   setupExpand();
 }
+
+function syncProject(){
+  if(busy){requestAnimationFrame(syncProject);return}
+  const card=cards.find(item=>location.hash==='#project/'+item.dataset.project);
+  if(panel.open){
+    if(source.closest('button')===card)return;
+    closeCard();
+    if(card)requestAnimationFrame(syncProject);
+  }else if(card){
+    const rect=card.getBoundingClientRect();
+    if(rect.bottom<0||rect.top>innerHeight)card.scrollIntoView({block:'center',behavior:'instant'});
+    openCard(card);
+  }
+}
+window.addEventListener('hashchange',syncProject);
+syncProject();
