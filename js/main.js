@@ -121,6 +121,15 @@ function showReview(){
   
 }
 function focal(){
+  if(panel.open && visual.classList.contains('grip')){
+    let best=null,visible=0;
+    for(const frame of visual.querySelectorAll('.project-media,figure')){
+      const rect=frame.getBoundingClientRect();
+      const amount=Math.min(panel.clientHeight,rect.bottom)-Math.max(0,rect.top);
+      if(amount>visible){best=frame;visible=amount}
+    }
+    if(best)return best;
+  }
   return visual.querySelector('.project-media,.sm-hero,.review-ui,iframe')||visual;
 }
 async function travel(open,update){
@@ -192,6 +201,9 @@ document.querySelectorAll('.mc').forEach(card=>card.addEventListener('click',()=
     const copy=source.cloneNode(true);
     copy.querySelector('img')?.setAttribute('loading','eager');
     visual.replaceChildren(copy);
+    if(card.classList.contains('grip')){
+      visual.append(document.getElementById('taper-gallery').content.cloneNode(true));
+    }
   }
   details.replaceChildren(card.querySelector('template').content.cloneNode(true));
   panel.showModal();panel.scrollTop=0;

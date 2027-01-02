@@ -447,3 +447,21 @@ dialog article.expanded:has(.visual.week,.visual.scooter,.visual.scene){display:
 .review-ui .reset{display:block;margin-top:12px}
 
 .visual.scene iframe{background:#121314}
+
+/* TAPER uses the dialog's own scroll position for the whole image sequence. */
+dialog article:has(.visual.grip){align-items:start}
+.visual.grip{position:static;display:grid;width:100%;gap:clamp(18px,2vw,34px)}
+.visual.grip figure{margin:0;min-width:0}
+.visual.grip figure img{display:block;width:100%;height:auto;border-radius:14px;background:#eeece7}
+.visual.grip figcaption{margin-top:10px;color:#655f57;font:400 14px/1.5 var(--sans)}
+.finishes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:901px) and (min-height:540px){
+  .visual.grip + .details{position:sticky;top:clamp(70px,18svh,calc(100svh - 435px));padding-block:16px}
+}
+@media(max-width:900px){
+  dialog article:has(.visual.grip){align-items:stretch}
+  .visual.grip{display:contents}
+  .visual.grip .project-media{order:-2}
+  .visual.grip + .details{order:-1}
+  .finishes{gap:8px}
+}
